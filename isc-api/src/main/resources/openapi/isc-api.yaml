@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: ISC Building Permit Compliance API
+  description: |
+    NRC Deterministic AI-Assisted Building Permit Compliance Checking.
+    Supports EN/FR bilingual output per Canadian official language requirements.
+  version: 1.0.0
+  contact:
+    name: Tech-Tao Solutions Inc.
+    email: ran.tao@tech-tao.com
+
+servers:
+  - url: /
+    description: Local development
+
+tags:
+  - name: pdf
+    description: PDF document ingestion and text extraction
+
+paths:
+  /api/v1/pdf/extract:
+    post:
+      tags: [pdf]
+      summary: Extract text from a PDF building plan
+      operationId: extractPdfText
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file to extract text from (max 50MB)
+      responses:
+        '200':
+          description: Text extracted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PdfExtractionResponse'
+        '400':
+          description: Invalid or empty file
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File exceeds 50MB limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: PDF is encrypted or corrupted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    PdfExtractionResponse:
+      type: object
+      required: [fileName, totalPages, fileSizeBytes, extractionTimeMs, pages]
+      properties:
+        fileName:
+          type: string
+          example: building-plan-A.pdf
+        totalPages:
+          type: integer
+          example: 12
+        fileSizeBytes:
+          type: integer
+          format: int64
+          example: 204800
+        extractionTimeMs:
+          type: integer
+          format: int64
+          example: 342
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageContent'
+
+    PageContent:
+      type: object
+      required: [pageNumber, text]
+      properties:
+        pageNumber:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: "FLOOR PLAN - GROUND LEVEL"
+
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: INVALID_FILE
+        message:
+          type: string
+          example: File must not be empty
