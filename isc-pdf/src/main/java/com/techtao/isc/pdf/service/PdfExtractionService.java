@@ -42,8 +42,6 @@ public class PdfExtractionService {
                 .pages(pages)
                 .build();
 
-        } catch (PdfParseException e) {
-            throw e;
         } catch (IOException e) {
             throw new PdfParseException("Failed to parse PDF: " + e.getMessage(), e);
         }
