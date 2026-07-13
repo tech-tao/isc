@@ -16,6 +16,8 @@ servers:
 tags:
   - name: pdf
     description: PDF document ingestion and text extraction
+  - name: compliance
+    description: NBC Part 9 compliance checking
 
 paths:
   /api/v1/pdf/extract:
@@ -42,6 +44,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PdfExtractionResponse'
+        '400':
+          description: Invalid or empty file
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File exceeds 50MB limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: PDF is encrypted or corrupted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/compliance/check:
+    post:
+      tags: [compliance]
+      summary: Check PDF building plans against NBC Part 9 rules
+      operationId: checkCompliance
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF building plan file (max 50MB)
+                language:
+                  type: string
+                  enum: [EN, FR]
+                  default: EN
+      responses:
+        '200':
+          description: Compliance check completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceCheckResponse'
         '400':
           description: Invalid or empty file
           content:
@@ -107,3 +156,64 @@ components:
         message:
           type: string
           example: File must not be empty
+
+    ComplianceCheckResponse:
+      type: object
+      required: [fileName, language, extractedPageCount, totalRules, passed, failed, infoNotAvailable, uncertain, processingTimeMs, results]
+      properties:
+        fileName:
+          type: string
+        language:
+          type: string
+          enum: [EN, FR]
+        extractedPageCount:
+          type: integer
+        totalRules:
+          type: integer
+          format: int64
+        passed:
+          type: integer
+          format: int64
+        failed:
+          type: integer
+          format: int64
+        infoNotAvailable:
+          type: integer
+          format: int64
+        uncertain:
+          type: integer
+          format: int64
+        processingTimeMs:
+          type: integer
+          format: int64
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleResultDto'
+
+    RuleResultDto:
+      type: object
+      required: [ruleId, result, nbcReference, confidence]
+      properties:
+        ruleId:
+          type: string
+          example: NBC-9.23.3.1-EXIT-WIDTH
+        result:
+          type: string
+          enum: [PASS, FAIL, INFO_NOT_AVAILABLE, UNCERTAIN]
+        nbcReference:
+          type: string
+          example: "NBC 2020 9.23.3.1."
+        messageEn:
+          type: string
+        actualValue:
+          type: string
+        requiredValue:
+          type: string
+        sourcePageNumber:
+          type: integer
+        confidence:
+          type: number
+          format: double
+        rawEvidence:
+          type: string

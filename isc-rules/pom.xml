@@ -18,5 +18,17 @@
             <groupId>com.techtao.isc</groupId>
             <artifactId>isc-common</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.techtao.isc</groupId>
+            <artifactId>isc-pdf</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
     </dependencies>
 </project>
