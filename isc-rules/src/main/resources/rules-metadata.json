@@ -1,0 +1,163 @@
+{
+  "NBC-9.5.1.1-LIVE-LOAD": {
+    "nbcReference": "NBC 2020 9.5.1.1.",
+    "titleEn": "Live Load",
+    "titleFr": "Charge vive",
+    "requiredValueEn": "Must be specified on plans",
+    "requiredValueFr": "Doit être indiquée sur les plans"
+  },
+  "NBC-9.5.2.1-SNOW-LOAD": {
+    "nbcReference": "NBC 2020 9.5.2.1.",
+    "titleEn": "Snow Load",
+    "titleFr": "Charge de neige",
+    "requiredValueEn": "Must be specified on plans",
+    "requiredValueFr": "Doit être indiquée sur les plans"
+  },
+  "NBC-9.8.1.1-FOUNDATION-DEPTH": {
+    "nbcReference": "NBC 2020 9.8.1.1.",
+    "titleEn": "Foundation Depth",
+    "titleFr": "Profondeur de fondation",
+    "requiredValueEn": "≥ 1.2 m",
+    "requiredValueFr": "≥ 1,2 m"
+  },
+  "NBC-9.8.4.1-STAIR-WIDTH": {
+    "nbcReference": "NBC 2020 9.8.4.1.",
+    "titleEn": "Stair Width",
+    "titleFr": "Largeur d'escalier",
+    "requiredValueEn": "≥ 860 mm",
+    "requiredValueFr": "≥ 860 mm"
+  },
+  "NBC-9.9.1.1-ROOF-SLOPE": {
+    "nbcReference": "NBC 2020 9.9.1.1.",
+    "titleEn": "Roof Slope",
+    "titleFr": "Pente du toit",
+    "requiredValueEn": "≥ 9.46° (1:6)",
+    "requiredValueFr": "≥ 9,46° (1:6)"
+  },
+  "NBC-9.9.3.1-OVERHANG": {
+    "nbcReference": "NBC 2020 9.9.3.1.",
+    "titleEn": "Roof Overhang",
+    "titleFr": "Débord de toit",
+    "requiredValueEn": "≤ 600 mm",
+    "requiredValueFr": "≤ 600 mm"
+  },
+  "NBC-9.9.2.1-DRAINAGE": {
+    "nbcReference": "NBC 2020 9.9.2.1.",
+    "titleEn": "Roof Drainage",
+    "titleFr": "Drainage du toit",
+    "requiredValueEn": "Drainage system must be indicated",
+    "requiredValueFr": "Le système de drainage doit être indiqué"
+  },
+  "NBC-9.10.9.1-FIRE-SEPARATION": {
+    "nbcReference": "NBC 2020 9.10.9.1.",
+    "titleEn": "Fire Separation",
+    "titleFr": "Séparation coupe-feu",
+    "requiredValueEn": "Fire separation must be indicated",
+    "requiredValueFr": "La séparation coupe-feu doit être indiquée"
+  },
+  "NBC-9.10.19.1-SMOKE-DETECTOR": {
+    "nbcReference": "NBC 2020 9.10.19.1.",
+    "titleEn": "Smoke Alarms",
+    "titleFr": "Avertisseurs de fumée",
+    "requiredValueEn": "Required in all sleeping areas",
+    "requiredValueFr": "Requis dans toutes les aires de sommeil"
+  },
+  "NBC-9.10.14.1-EGRESS-WINDOW": {
+    "nbcReference": "NBC 2020 9.10.14.1.",
+    "titleEn": "Egress Window",
+    "titleFr": "Fenêtre de sortie de secours",
+    "requiredValueEn": "≥ 0.35 m²",
+    "requiredValueFr": "≥ 0,35 m²"
+  },
+  "NBC-9.10.3.1-FIRE-RESISTANCE": {
+    "nbcReference": "NBC 2020 9.10.3.1.",
+    "titleEn": "Fire Resistance Rating",
+    "titleFr": "Degré de résistance au feu",
+    "requiredValueEn": "FRR must be specified",
+    "requiredValueFr": "Le DRF doit être indiqué"
+  },
+  "NBC-9.10.19.5-CO-ALARM": {
+    "nbcReference": "NBC 2020 9.10.19.5.",
+    "titleEn": "Carbon Monoxide Alarms",
+    "titleFr": "Détecteurs de monoxyde de carbone",
+    "requiredValueEn": "Required where fossil fuel appliances present",
+    "requiredValueFr": "Requis en présence d'appareils à combustibles fossiles"
+  },
+  "NBC-9.23.3.1-EXIT-WIDTH": {
+    "nbcReference": "NBC 2020 9.23.3.1.",
+    "titleEn": "Exit Width",
+    "titleFr": "Largeur de sortie",
+    "requiredValueEn": "≥ 860 mm",
+    "requiredValueFr": "≥ 860 mm"
+  },
+  "NBC-9.23.4.1-CORRIDOR-HEIGHT": {
+    "nbcReference": "NBC 2020 9.23.4.1.",
+    "titleEn": "Corridor Clear Height",
+    "titleFr": "Hauteur libre du couloir",
+    "requiredValueEn": "≥ 1.95 m",
+    "requiredValueFr": "≥ 1,95 m"
+  },
+  "NBC-9.23.8.1-STAIR-RISER": {
+    "nbcReference": "NBC 2020 9.23.8.1.",
+    "titleEn": "Stair Riser Height",
+    "titleFr": "Hauteur de contremarche",
+    "requiredValueEn": "≤ 200 mm",
+    "requiredValueFr": "≤ 200 mm"
+  },
+  "NBC-9.23.8.2-STAIR-TREAD": {
+    "nbcReference": "NBC 2020 9.23.8.2.",
+    "titleEn": "Stair Tread Depth",
+    "titleFr": "Profondeur de giron",
+    "requiredValueEn": "≥ 235 mm",
+    "requiredValueFr": "≥ 235 mm"
+  },
+  "NBC-9.23.9.1-STAIR-HEADROOM": {
+    "nbcReference": "NBC 2020 9.23.9.1.",
+    "titleEn": "Stair Headroom",
+    "titleFr": "Hauteur libre au-dessus de l'escalier",
+    "requiredValueEn": "≥ 2030 mm",
+    "requiredValueFr": "≥ 2030 mm"
+  },
+  "NBC-9.23.2.1-EXIT-COUNT": {
+    "nbcReference": "NBC 2020 9.23.2.1.",
+    "titleEn": "Exit Count",
+    "titleFr": "Nombre de sorties",
+    "requiredValueEn": "≥ 1 exit required",
+    "requiredValueFr": "≥ 1 sortie requise"
+  },
+  "NBC-9.23.10.1-HANDRAIL": {
+    "nbcReference": "NBC 2020 9.23.10.1.",
+    "titleEn": "Handrails",
+    "titleFr": "Mains courantes",
+    "requiredValueEn": "Handrails required on stairs",
+    "requiredValueFr": "Mains courantes requises sur les escaliers"
+  },
+  "NBC-9.23.11.1-GUARD-HEIGHT": {
+    "nbcReference": "NBC 2020 9.23.11.1.",
+    "titleEn": "Guard Height",
+    "titleFr": "Hauteur de garde-corps",
+    "requiredValueEn": "≥ 900 mm",
+    "requiredValueFr": "≥ 900 mm"
+  },
+  "NBC-9.32.1.1-HEATING-TEMP": {
+    "nbcReference": "NBC 2020 9.32.1.1.",
+    "titleEn": "Heating Design Temperature",
+    "titleFr": "Température de calcul de chauffage",
+    "requiredValueEn": "≥ 22°C",
+    "requiredValueFr": "≥ 22°C"
+  },
+  "NBC-9.32.3.1-BATH-VENT": {
+    "nbcReference": "NBC 2020 9.32.3.1.",
+    "titleEn": "Bathroom Ventilation",
+    "titleFr": "Ventilation de salle de bain",
+    "requiredValueEn": "≥ 25 L/s",
+    "requiredValueFr": "≥ 25 L/s"
+  },
+  "NBC-9.32.2.1-VENTILATION": {
+    "nbcReference": "NBC 2020 9.32.2.1.",
+    "titleEn": "Whole-House Ventilation",
+    "titleFr": "Ventilation de tout le logement",
+    "requiredValueEn": "Ventilation system must be indicated",
+    "requiredValueFr": "Le système de ventilation doit être indiqué"
+  }
+}
