@@ -30,7 +30,8 @@ class HvacRulesTest {
 
     @Test void heating_attrPass()   { assertThat(new HeatingTempRule().check(ctxAttr(22.0, null)).getResult()).isEqualTo(ComplianceResult.PASS); }
     @Test void heating_attrFail()   { assertThat(new HeatingTempRule().check(ctxAttr(20.0, null)).getResult()).isEqualTo(ComplianceResult.FAIL); }
-    @Test void heating_textPass()   { assertThat(new HeatingTempRule().check(ctxText("heating design temperature: 22C")).getResult()).isEqualTo(ComplianceResult.PASS); }
+    @Test void heating_textPass()   { assertThat(new HeatingTempRule().check(ctxText("furnace provided on main floor")).getResult()).isEqualTo(ComplianceResult.PASS); }
+    @Test void heating_indoorTempText_pass() { assertThat(new HeatingTempRule().check(ctxText("interior temperature: 22C")).getResult()).isEqualTo(ComplianceResult.PASS); }
     @Test void heating_noData()     { assertThat(new HeatingTempRule().check(ctxText("no content")).getResult()).isEqualTo(ComplianceResult.INFO_NOT_AVAILABLE); }
 
     @Test void bathVent_attrPass()  { assertThat(new BathVentilationRule().check(ctxAttr(null, 25.0)).getResult()).isEqualTo(ComplianceResult.PASS); }

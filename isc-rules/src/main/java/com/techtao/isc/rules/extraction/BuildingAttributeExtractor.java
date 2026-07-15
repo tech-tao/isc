@@ -24,7 +24,7 @@ public class BuildingAttributeExtractor {
     private static final Pattern P_CEILING_H     = Pattern.compile("(?i)ceiling\\s+height[\\s:=]*([0-9]+(?:\\.[0-9]+)?)\\s*m\\b");
     private static final Pattern P_FLOOR_AREA    = Pattern.compile("(?i)(?:floor|gross)\\s+area[\\s:=]*([0-9]+(?:\\.[0-9]+)?)\\s*m[²2]");
     private static final Pattern P_STOREY        = Pattern.compile("(?i)([0-9]+)[-\\s]store(?:y|ys|ies)");
-    private static final Pattern P_HEATING_TEMP  = Pattern.compile("(?i)heating\\s+(?:design\\s+)?temp(?:erature)?[\\s:=]*(-?[0-9]+(?:\\.[0-9]+)?)\\s*°?[cC]");
+    private static final Pattern P_HEATING_TEMP  = Pattern.compile("(?i)(?:interior|indoor|maintained)\\s+(?:design\\s+)?temp(?:erature)?[\\s:=]*(-?[0-9]+(?:\\.[0-9]+)?)\\s*°?[cC]");
     private static final Pattern P_BATH_VENT     = Pattern.compile("(?i)bath(?:room)?\\s+vent(?:ilation)?[\\s:=]*([0-9]+(?:\\.[0-9]+)?)\\s*[lL]/s");
     private static final Pattern P_SMOKE         = Pattern.compile("(?i)smoke\\s+(?:detector|alarm)");
     private static final Pattern P_CO_ALARM      = Pattern.compile("(?i)(?:carbon\\s+monoxide|\\bco\\b)\\s+(?:detector|alarm)");
