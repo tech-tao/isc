@@ -46,6 +46,7 @@ public class RuleEngine {
             return RuleCheckResult.builder()
                 .ruleId(rule.getRuleId())
                 .result(ComplianceResult.UNCERTAIN)
+                .nbcReference("UNKNOWN")
                 .confidence(0.0)
                 .rawEvidence("Rule execution error: " + e.getMessage())
                 .build();
