@@ -59,4 +59,10 @@ class FoundationRulesTest {
         RuleCheckResult r = new FoundationDepthRule().check(ctxText("no relevant content"));
         assertThat(r.getResult()).isEqualTo(ComplianceResult.INFO_NOT_AVAILABLE);
     }
+
+    @Test
+    void foundationDepth_attrFail_hasMessageFr() {
+        RuleCheckResult r = new FoundationDepthRule().check(ctxAttr(0.9));
+        assertThat(r.getMessageFr()).isNotBlank();
+    }
 }

@@ -25,6 +25,7 @@ public class FoundationDepthRule implements ComplianceRule {
         Double val = ctx.getAttributes().getFoundationDepthM();
         if (val != null) {
             boolean pass = val >= MIN_M;
+            String valFr = String.format("%.3f", val).replace('.', ',') + "m";
             return RuleCheckResult.builder()
                 .ruleId(ID).result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL)
                 .nbcReference(REF).actualValue(String.format("%.3fm", val))
@@ -33,6 +34,9 @@ public class FoundationDepthRule implements ComplianceRule {
                 .messageEn(pass
                     ? String.format("Foundation depth %.3fm meets minimum 1.200m", val)
                     : String.format("Foundation depth %.3fm is below minimum 1.200m", val))
+                .messageFr(pass
+                    ? "Profondeur de fondation " + valFr + " respecte le minimum de 1,200m"
+                    : "Profondeur de fondation " + valFr + " est inférieure au minimum de 1,200m")
                 .build();
         }
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
@@ -40,6 +44,7 @@ public class FoundationDepthRule implements ComplianceRule {
             if (m.find()) {
                 double v = Double.parseDouble(m.group(1));
                 boolean pass = v >= MIN_M;
+                String valFr = String.format("%.3f", v).replace('.', ',') + "m";
                 return RuleCheckResult.builder()
                     .ruleId(ID).result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL)
                     .nbcReference(REF).actualValue(String.format("%.3fm", v))
@@ -48,12 +53,16 @@ public class FoundationDepthRule implements ComplianceRule {
                     .messageEn(pass
                         ? String.format("Foundation depth %.3fm meets minimum 1.200m", v)
                         : String.format("Foundation depth %.3fm is below minimum 1.200m", v))
+                    .messageFr(pass
+                        ? "Profondeur de fondation " + valFr + " respecte le minimum de 1,200m"
+                        : "Profondeur de fondation " + valFr + " est inférieure au minimum de 1,200m")
                     .build();
             }
         }
         return RuleCheckResult.builder()
             .ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE).nbcReference(REF)
             .requiredValue("≥ 1.2m").confidence(0.0)
-            .messageEn("Foundation depth not found in plans").build();
+            .messageEn("Foundation depth not found in plans")
+            .messageFr("Profondeur de fondation non trouvée dans les plans").build();
     }
 }

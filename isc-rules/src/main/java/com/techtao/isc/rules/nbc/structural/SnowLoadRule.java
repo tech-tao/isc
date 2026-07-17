@@ -26,12 +26,15 @@ public class SnowLoadRule implements ComplianceRule {
                 return RuleCheckResult.builder()
                     .ruleId(ID).result(ComplianceResult.PASS).nbcReference(REF)
                     .messageEn("Snow load specification found on plans")
+                    .messageFr("Charge de neige indiquée sur les plans")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7)
                     .rawEvidence(m.group(0)).build();
             }
         }
         return RuleCheckResult.builder()
             .ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE).nbcReference(REF)
-            .messageEn("Snow load specification not found in plans").confidence(0.0).build();
+            .messageEn("Snow load specification not found in plans")
+            .messageFr("Charge de neige non trouvée dans les plans")
+            .confidence(0.0).build();
     }
 }

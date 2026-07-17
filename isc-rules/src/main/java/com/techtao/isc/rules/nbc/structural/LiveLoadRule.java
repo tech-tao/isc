@@ -26,12 +26,15 @@ public class LiveLoadRule implements ComplianceRule {
                 return RuleCheckResult.builder()
                     .ruleId(ID).result(ComplianceResult.PASS).nbcReference(REF)
                     .messageEn("Live load specification found on plans")
+                    .messageFr("Charge vive indiquée sur les plans")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7)
                     .rawEvidence(m.group(0)).build();
             }
         }
         return RuleCheckResult.builder()
             .ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE).nbcReference(REF)
-            .messageEn("Live load specification not found in plans").confidence(0.0).build();
+            .messageEn("Live load specification not found in plans")
+            .messageFr("Charge vive non trouvée dans les plans")
+            .confidence(0.0).build();
     }
 }

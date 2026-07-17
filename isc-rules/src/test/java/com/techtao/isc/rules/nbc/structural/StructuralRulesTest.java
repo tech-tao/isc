@@ -63,4 +63,16 @@ class StructuralRulesTest {
     void snowLoad_ruleId() {
         assertThat(new SnowLoadRule().getRuleId()).isEqualTo("NBC-9.5.2.1-SNOW-LOAD");
     }
+
+    @Test
+    void liveLoad_keywordPresent_hasMessageFr() {
+        RuleCheckResult r = new LiveLoadRule().check(ctx("live load: 1.9 kPa"));
+        assertThat(r.getMessageFr()).isNotBlank();
+    }
+
+    @Test
+    void snowLoad_keywordPresent_hasMessageFr() {
+        RuleCheckResult r = new SnowLoadRule().check(ctx("snow load: 2.5 kPa"));
+        assertThat(r.getMessageFr()).isNotBlank();
+    }
 }

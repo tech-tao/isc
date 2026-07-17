@@ -11,6 +11,7 @@ public class RuleCheckResult {
     ComplianceResult result;
     String nbcReference;
     String messageEn;
+    String messageFr;
     String actualValue;
     String requiredValue;
     Integer sourcePageNumber;
