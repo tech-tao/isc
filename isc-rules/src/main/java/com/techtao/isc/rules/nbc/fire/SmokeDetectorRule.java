@@ -21,18 +21,25 @@ public class SmokeDetectorRule implements ComplianceRule {
             return RuleCheckResult.builder().ruleId(ID)
                 .result(val ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                 .sourcePageNumber(ctx.getAttributes().getSmokeDetectorPage()).confidence(1.0)
-                .messageEn(val ? "Smoke alarms indicated on plans" : "Smoke alarms not indicated on plans").build();
+                .messageEn(val ? "Smoke alarms indicated on plans" : "Smoke alarms not indicated on plans")
+                .messageFr(val ? "Avertisseurs de fumée indiqués sur les plans"
+                               : "Avertisseurs de fumée non indiqués sur les plans").build();
         }
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
             Matcher m = PAT.matcher(page.getText());
             if (m.find()) {
                 return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.PASS)
-                    .nbcReference(REF).messageEn("Smoke alarms indicated on plans")
+                    .nbcReference(REF)
+                    .messageEn("Smoke alarms indicated on plans")
+                    .messageFr("Avertisseurs de fumée indiqués sur les plans")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7)
                     .rawEvidence(m.group(0)).build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
-            .nbcReference(REF).messageEn("Smoke alarm information not found in plans").confidence(0.0).build();
+            .nbcReference(REF)
+            .messageEn("Smoke alarm information not found in plans")
+            .messageFr("Information sur les avertisseurs de fumée non trouvée dans les plans")
+            .confidence(0.0).build();
     }
 }

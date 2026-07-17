@@ -59,4 +59,14 @@ class RoofingRulesTest {
     @Test void drainage_keywordAbsent_infoNotAvailable() {
         assertThat(new RoofDrainageRule().check(ctxText("no content")).getResult()).isEqualTo(ComplianceResult.INFO_NOT_AVAILABLE);
     }
+
+    @Test void roofSlope_attrFail_hasMessageFr() {
+        assertThat(new RoofSlopeRule().check(ctxAttr(5.0, null)).getMessageFr()).isNotBlank();
+    }
+    @Test void roofOverhang_attrFail_hasMessageFr() {
+        assertThat(new RoofOverhangRule().check(ctxAttr(null, 0.65)).getMessageFr()).isNotBlank();
+    }
+    @Test void drainage_keywordPresent_hasMessageFr() {
+        assertThat(new RoofDrainageRule().check(ctxText("roof drainage provided")).getMessageFr()).isNotBlank();
+    }
 }

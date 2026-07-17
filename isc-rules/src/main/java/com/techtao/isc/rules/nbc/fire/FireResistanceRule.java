@@ -20,12 +20,17 @@ public class FireResistanceRule implements ComplianceRule {
             Matcher m = PAT.matcher(page.getText());
             if (m.find()) {
                 return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.PASS)
-                    .nbcReference(REF).messageEn("Fire resistance rating indicated on plans")
+                    .nbcReference(REF)
+                    .messageEn("Fire resistance rating indicated on plans")
+                    .messageFr("Degré de résistance au feu indiqué sur les plans")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7)
                     .rawEvidence(m.group(0)).build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
-            .nbcReference(REF).messageEn("Fire resistance rating not found in plans").confidence(0.0).build();
+            .nbcReference(REF)
+            .messageEn("Fire resistance rating not found in plans")
+            .messageFr("Degré de résistance au feu non trouvé dans les plans")
+            .confidence(0.0).build();
     }
 }

@@ -21,12 +21,15 @@ public class RoofOverhangRule implements ComplianceRule {
         Double val = ctx.getAttributes().getRoofOverhangM();
         if (val != null) {
             boolean pass = val <= MAX;
+            String valFr = String.format("%.3f", val).replace('.', ',') + "m";
             return RuleCheckResult.builder().ruleId(ID)
                 .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                 .actualValue(String.format("%.3fm", val)).requiredValue("≤ 0.600m")
                 .sourcePageNumber(ctx.getAttributes().getRoofOverhangPage()).confidence(1.0)
                 .messageEn(pass ? String.format("Roof overhang %.3fm is within maximum 0.600m", val)
-                               : String.format("Roof overhang %.3fm exceeds maximum 0.600m", val)).build();
+                               : String.format("Roof overhang %.3fm exceeds maximum 0.600m", val))
+                .messageFr(pass ? "Débord de toit " + valFr + " respecte le maximum de 0,600m"
+                               : "Débord de toit " + valFr + " dépasse le maximum de 0,600m").build();
         }
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
             Matcher m = PAT.matcher(page.getText());
@@ -34,16 +37,20 @@ public class RoofOverhangRule implements ComplianceRule {
                 double v = Double.parseDouble(m.group(1));
                 if ("mm".equalsIgnoreCase(m.group(2))) v /= 1000.0;
                 boolean pass = v <= MAX;
+                String valFr = String.format("%.3f", v).replace('.', ',') + "m";
                 return RuleCheckResult.builder().ruleId(ID)
                     .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                     .actualValue(String.format("%.3fm", v)).requiredValue("≤ 0.600m")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7).rawEvidence(m.group(0))
                     .messageEn(pass ? String.format("Roof overhang %.3fm is within maximum 0.600m", v)
-                                   : String.format("Roof overhang %.3fm exceeds maximum 0.600m", v)).build();
+                                   : String.format("Roof overhang %.3fm exceeds maximum 0.600m", v))
+                    .messageFr(pass ? "Débord de toit " + valFr + " respecte le maximum de 0,600m"
+                                   : "Débord de toit " + valFr + " dépasse le maximum de 0,600m").build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
             .nbcReference(REF).requiredValue("≤ 0.600m").confidence(0.0)
-            .messageEn("Roof overhang not found in plans").build();
+            .messageEn("Roof overhang not found in plans")
+            .messageFr("Débord de toit non trouvé dans les plans").build();
     }
 }

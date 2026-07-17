@@ -21,28 +21,35 @@ public class RoofSlopeRule implements ComplianceRule {
         Double val = ctx.getAttributes().getRoofSlopeDeg();
         if (val != null) {
             boolean pass = val >= MIN;
+            String slopeFr = String.format("%.2f", val).replace('.', ',') + "°";
             return RuleCheckResult.builder().ruleId(ID)
                 .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                 .actualValue(String.format("%.2f°", val)).requiredValue("≥ 9.46°")
                 .sourcePageNumber(ctx.getAttributes().getRoofSlopePage()).confidence(1.0)
                 .messageEn(pass ? String.format("Roof slope %.2f° meets minimum 9.46°", val)
-                               : String.format("Roof slope %.2f° is below minimum 9.46°", val)).build();
+                               : String.format("Roof slope %.2f° is below minimum 9.46°", val))
+                .messageFr(pass ? "Pente du toit " + slopeFr + " respecte le minimum de 9,46°"
+                               : "Pente du toit " + slopeFr + " est inférieure au minimum de 9,46°").build();
         }
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
             Matcher m = PAT.matcher(page.getText());
             if (m.find()) {
                 double v = Double.parseDouble(m.group(1));
                 boolean pass = v >= MIN;
+                String slopeFr = String.format("%.2f", v).replace('.', ',') + "°";
                 return RuleCheckResult.builder().ruleId(ID)
                     .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                     .actualValue(String.format("%.2f°", v)).requiredValue("≥ 9.46°")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7).rawEvidence(m.group(0))
                     .messageEn(pass ? String.format("Roof slope %.2f° meets minimum 9.46°", v)
-                                   : String.format("Roof slope %.2f° is below minimum 9.46°", v)).build();
+                                   : String.format("Roof slope %.2f° is below minimum 9.46°", v))
+                    .messageFr(pass ? "Pente du toit " + slopeFr + " respecte le minimum de 9,46°"
+                                   : "Pente du toit " + slopeFr + " est inférieure au minimum de 9,46°").build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
             .nbcReference(REF).requiredValue("≥ 9.46°").confidence(0.0)
-            .messageEn("Roof slope not found in plans").build();
+            .messageEn("Roof slope not found in plans")
+            .messageFr("Pente du toit non trouvée dans les plans").build();
     }
 }

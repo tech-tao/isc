@@ -101,4 +101,20 @@ class FireRulesTest {
         assertThat(new CoAlarmRule().check(ctxText("no content")).getResult())
             .isEqualTo(ComplianceResult.INFO_NOT_AVAILABLE);
     }
+
+    @Test void fireSep_keywordPresent_hasMessageFr() {
+        assertThat(new FireSeparationRule().check(ctxText("fire separation walls indicated")).getMessageFr()).isNotBlank();
+    }
+    @Test void smoke_attrTrue_hasMessageFr() {
+        assertThat(new SmokeDetectorRule().check(ctxAttrSmoke(true)).getMessageFr()).isNotBlank();
+    }
+    @Test void egress_attrFail_hasMessageFr() {
+        assertThat(new EgressWindowRule().check(ctxAttrEgress(0.3)).getMessageFr()).isNotBlank();
+    }
+    @Test void fireResist_FRR_hasMessageFr() {
+        assertThat(new FireResistanceRule().check(ctxText("FRR 45 min")).getMessageFr()).isNotBlank();
+    }
+    @Test void coAlarm_attrTrue_hasMessageFr() {
+        assertThat(new CoAlarmRule().check(ctxAttrCo(true)).getMessageFr()).isNotBlank();
+    }
 }

@@ -20,12 +20,17 @@ public class RoofDrainageRule implements ComplianceRule {
             Matcher m = PAT.matcher(page.getText());
             if (m.find()) {
                 return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.PASS)
-                    .nbcReference(REF).messageEn("Roof drainage system indicated on plans")
+                    .nbcReference(REF)
+                    .messageEn("Roof drainage system indicated on plans")
+                    .messageFr("Système de drainage du toit indiqué sur les plans")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7)
                     .rawEvidence(m.group(0)).build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
-            .nbcReference(REF).messageEn("Roof drainage system not found in plans").confidence(0.0).build();
+            .nbcReference(REF)
+            .messageEn("Roof drainage system not found in plans")
+            .messageFr("Système de drainage du toit non trouvé dans les plans")
+            .confidence(0.0).build();
     }
 }
