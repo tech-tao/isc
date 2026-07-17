@@ -27,12 +27,16 @@ public class HeatingTempRule implements ComplianceRule {
         Double val = ctx.getAttributes().getHeatingDesignTempC();
         if (val != null) {
             boolean pass = val >= MIN;
+            String valFr = String.format("%.1f", val).replace('.', ',') + "°C";
             return RuleCheckResult.builder().ruleId(ID)
                 .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                 .actualValue(String.format("%.1f°C", val)).requiredValue("≥ 22°C")
                 .sourcePageNumber(ctx.getAttributes().getHeatingTempPage()).confidence(1.0)
                 .messageEn(pass ? String.format("Interior temperature %.1f°C meets minimum 22°C", val)
-                               : String.format("Interior temperature %.1f°C is below minimum 22°C", val)).build();
+                               : String.format("Interior temperature %.1f°C is below minimum 22°C", val))
+                .messageFr(pass ? "Température intérieure " + valFr + " respecte le minimum de 22°C"
+                               : "Température intérieure " + valFr + " est inférieure au minimum de 22°C")
+                .build();
         }
         // 2. Text: try to find numeric indoor temperature
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
@@ -40,12 +44,16 @@ public class HeatingTempRule implements ComplianceRule {
             if (m.find()) {
                 double v = Double.parseDouble(m.group(1));
                 boolean pass = v >= MIN;
+                String valFr = String.format("%.1f", v).replace('.', ',') + "°C";
                 return RuleCheckResult.builder().ruleId(ID)
                     .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                     .actualValue(String.format("%.1f°C", v)).requiredValue("≥ 22°C")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7).rawEvidence(m.group(0))
                     .messageEn(pass ? String.format("Interior temperature %.1f°C meets minimum 22°C", v)
-                                   : String.format("Interior temperature %.1f°C is below minimum 22°C", v)).build();
+                                   : String.format("Interior temperature %.1f°C is below minimum 22°C", v))
+                    .messageFr(pass ? "Température intérieure " + valFr + " respecte le minimum de 22°C"
+                                   : "Température intérieure " + valFr + " est inférieure au minimum de 22°C")
+                    .build();
             }
         }
         // 3. Text: detect heating system presence (PASS — system exists, indoor temp assumed compliant)
@@ -53,13 +61,16 @@ public class HeatingTempRule implements ComplianceRule {
             Matcher m = PAT_SYSTEM.matcher(page.getText());
             if (m.find()) {
                 return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.PASS)
-                    .nbcReference(REF).messageEn("Heating system indicated on plans")
+                    .nbcReference(REF)
+                    .messageEn("Heating system indicated on plans")
+                    .messageFr("Système de chauffage indiqué sur les plans")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7)
                     .rawEvidence(m.group(0)).build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
             .nbcReference(REF).requiredValue("≥ 22°C").confidence(0.0)
-            .messageEn("Heating system not found in plans").build();
+            .messageEn("Heating system not found in plans")
+            .messageFr("Système de chauffage non trouvé dans les plans").build();
     }
 }

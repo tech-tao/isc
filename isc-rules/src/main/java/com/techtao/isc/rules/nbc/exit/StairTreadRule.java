@@ -26,7 +26,10 @@ public class StairTreadRule implements ComplianceRule {
                 .actualValue(String.format("%.0fmm", val)).requiredValue("≥ 235mm")
                 .sourcePageNumber(ctx.getAttributes().getStairTreadPage()).confidence(1.0)
                 .messageEn(pass ? String.format("Stair tread %.0fmm meets minimum 235mm", val)
-                               : String.format("Stair tread %.0fmm is below minimum 235mm", val)).build();
+                               : String.format("Stair tread %.0fmm is below minimum 235mm", val))
+                .messageFr(pass ? String.format("Profondeur de giron %.0fmm respecte le minimum de 235mm", val)
+                               : String.format("Profondeur de giron %.0fmm est inférieure au minimum de 235mm", val))
+                .build();
         }
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
             Matcher m = PAT.matcher(page.getText());
@@ -39,11 +42,15 @@ public class StairTreadRule implements ComplianceRule {
                     .actualValue(String.format("%.0fmm", v)).requiredValue("≥ 235mm")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7).rawEvidence(m.group(0))
                     .messageEn(pass ? String.format("Stair tread %.0fmm meets minimum 235mm", v)
-                                   : String.format("Stair tread %.0fmm is below minimum 235mm", v)).build();
+                                   : String.format("Stair tread %.0fmm is below minimum 235mm", v))
+                    .messageFr(pass ? String.format("Profondeur de giron %.0fmm respecte le minimum de 235mm", v)
+                                   : String.format("Profondeur de giron %.0fmm est inférieure au minimum de 235mm", v))
+                    .build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
             .nbcReference(REF).requiredValue("≥ 235mm").confidence(0.0)
-            .messageEn("Stair tread depth not found in plans").build();
+            .messageEn("Stair tread depth not found in plans")
+            .messageFr("Profondeur de giron non trouvée dans les plans").build();
     }
 }

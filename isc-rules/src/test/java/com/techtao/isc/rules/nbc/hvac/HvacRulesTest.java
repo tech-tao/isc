@@ -42,4 +42,14 @@ class HvacRulesTest {
     @Test void ventilation_hrv_pass()   { assertThat(new VentilationRule().check(ctxText("HRV system installed")).getResult()).isEqualTo(ComplianceResult.PASS); }
     @Test void ventilation_erv_pass()   { assertThat(new VentilationRule().check(ctxText("ERV unit provided")).getResult()).isEqualTo(ComplianceResult.PASS); }
     @Test void ventilation_noData()     { assertThat(new VentilationRule().check(ctxText("no content")).getResult()).isEqualTo(ComplianceResult.INFO_NOT_AVAILABLE); }
+
+    @Test void heating_attrFail_hasMessageFr() {
+        assertThat(new HeatingTempRule().check(ctxAttr(20.0, null)).getMessageFr()).isNotBlank();
+    }
+    @Test void bathVent_attrFail_hasMessageFr() {
+        assertThat(new BathVentilationRule().check(ctxAttr(null, 20.0)).getMessageFr()).isNotBlank();
+    }
+    @Test void ventilation_hrv_hasMessageFr() {
+        assertThat(new VentilationRule().check(ctxText("HRV system installed")).getMessageFr()).isNotBlank();
+    }
 }

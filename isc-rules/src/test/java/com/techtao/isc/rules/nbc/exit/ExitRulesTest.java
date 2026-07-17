@@ -65,4 +65,32 @@ class ExitRulesTest {
 
     @Test void handrail_keyword_pass()    { assertThat(new HandrailRule().check(ctxText("handrail on both sides")).getResult()).isEqualTo(ComplianceResult.PASS); }
     @Test void handrail_absent_info()     { assertThat(new HandrailRule().check(ctxText("no content")).getResult()).isEqualTo(ComplianceResult.INFO_NOT_AVAILABLE); }
+
+    @Test void exitWidth_attrFail_hasMessageFr() {
+        assertThat(new ExitWidthRule().check(ctxAttr(BuildingAttributes.builder().exitWidthM(0.8).exitWidthPage(1).build())).getMessageFr()).isNotBlank();
+    }
+    @Test void stairWidth_attrFail_hasMessageFr() {
+        assertThat(new StairWidthRule().check(ctxAttr(BuildingAttributes.builder().stairWidthM(0.8).stairWidthPage(1).build())).getMessageFr()).isNotBlank();
+    }
+    @Test void corridorH_attrFail_hasMessageFr() {
+        assertThat(new CorridorHeightRule().check(ctxAttr(BuildingAttributes.builder().corridorHeightM(1.9).corridorHeightPage(1).build())).getMessageFr()).isNotBlank();
+    }
+    @Test void stairRiser_attrFail_hasMessageFr() {
+        assertThat(new StairRiserRule().check(ctxAttr(BuildingAttributes.builder().stairRiserHeightMm(210.0).stairRiserPage(1).build())).getMessageFr()).isNotBlank();
+    }
+    @Test void stairTread_attrFail_hasMessageFr() {
+        assertThat(new StairTreadRule().check(ctxAttr(BuildingAttributes.builder().stairTreadDepthMm(220.0).stairTreadPage(1).build())).getMessageFr()).isNotBlank();
+    }
+    @Test void headroom_attrFail_hasMessageFr() {
+        assertThat(new StairHeadroomRule().check(ctxAttr(BuildingAttributes.builder().stairHeadroomM(1.9).stairHeadroomPage(1).build())).getMessageFr()).isNotBlank();
+    }
+    @Test void guard_attrFail_hasMessageFr() {
+        assertThat(new GuardHeightRule().check(ctxAttr(BuildingAttributes.builder().guardHeightM(0.8).guardHeightPage(1).build())).getMessageFr()).isNotBlank();
+    }
+    @Test void exitCount_keyword_hasMessageFr() {
+        assertThat(new ExitCountRule().check(ctxText("2 exits provided")).getMessageFr()).isNotBlank();
+    }
+    @Test void handrail_keyword_hasMessageFr() {
+        assertThat(new HandrailRule().check(ctxText("handrail on both sides")).getMessageFr()).isNotBlank();
+    }
 }

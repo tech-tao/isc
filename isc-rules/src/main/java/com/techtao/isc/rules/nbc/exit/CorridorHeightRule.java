@@ -21,28 +21,37 @@ public class CorridorHeightRule implements ComplianceRule {
         Double val = ctx.getAttributes().getCorridorHeightM();
         if (val != null) {
             boolean pass = val >= MIN;
+            String valFr = String.format("%.3f", val).replace('.', ',') + "m";
             return RuleCheckResult.builder().ruleId(ID)
                 .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                 .actualValue(String.format("%.3fm", val)).requiredValue("≥ 1.950m")
                 .sourcePageNumber(ctx.getAttributes().getCorridorHeightPage()).confidence(1.0)
                 .messageEn(pass ? String.format("Corridor height %.3fm meets minimum 1.950m", val)
-                               : String.format("Corridor height %.3fm is below minimum 1.950m", val)).build();
+                               : String.format("Corridor height %.3fm is below minimum 1.950m", val))
+                .messageFr(pass ? "Hauteur du couloir " + valFr + " respecte le minimum de 1,950m"
+                               : "Hauteur du couloir " + valFr + " est inférieure au minimum de 1,950m")
+                .build();
         }
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
             Matcher m = PAT.matcher(page.getText());
             if (m.find()) {
                 double v = Double.parseDouble(m.group(1));
                 boolean pass = v >= MIN;
+                String valFr = String.format("%.3f", v).replace('.', ',') + "m";
                 return RuleCheckResult.builder().ruleId(ID)
                     .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                     .actualValue(String.format("%.3fm", v)).requiredValue("≥ 1.950m")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7).rawEvidence(m.group(0))
                     .messageEn(pass ? String.format("Corridor height %.3fm meets minimum 1.950m", v)
-                                   : String.format("Corridor height %.3fm is below minimum 1.950m", v)).build();
+                                   : String.format("Corridor height %.3fm is below minimum 1.950m", v))
+                    .messageFr(pass ? "Hauteur du couloir " + valFr + " respecte le minimum de 1,950m"
+                                   : "Hauteur du couloir " + valFr + " est inférieure au minimum de 1,950m")
+                    .build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
             .nbcReference(REF).requiredValue("≥ 1.950m").confidence(0.0)
-            .messageEn("Corridor height not found in plans").build();
+            .messageEn("Corridor height not found in plans")
+            .messageFr("Hauteur du couloir non trouvée dans les plans").build();
     }
 }

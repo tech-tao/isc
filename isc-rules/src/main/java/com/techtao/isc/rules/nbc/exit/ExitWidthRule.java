@@ -21,12 +21,16 @@ public class ExitWidthRule implements ComplianceRule {
         Double val = ctx.getAttributes().getExitWidthM();
         if (val != null) {
             boolean pass = val >= MIN;
+            String valFr = String.format("%.3f", val).replace('.', ',') + "m";
             return RuleCheckResult.builder().ruleId(ID)
                 .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                 .actualValue(String.format("%.3fm", val)).requiredValue("≥ 0.860m")
                 .sourcePageNumber(ctx.getAttributes().getExitWidthPage()).confidence(1.0)
                 .messageEn(pass ? String.format("Exit width %.3fm meets minimum 0.860m", val)
-                               : String.format("Exit width %.3fm is below minimum 0.860m", val)).build();
+                               : String.format("Exit width %.3fm is below minimum 0.860m", val))
+                .messageFr(pass ? "Largeur de sortie " + valFr + " respecte le minimum de 0,860m"
+                               : "Largeur de sortie " + valFr + " est inférieure au minimum de 0,860m")
+                .build();
         }
         for (ExtractedPage page : ctx.getRawPdf().getPages()) {
             Matcher m = PAT.matcher(page.getText());
@@ -34,16 +38,21 @@ public class ExitWidthRule implements ComplianceRule {
                 double v = Double.parseDouble(m.group(1));
                 if ("mm".equalsIgnoreCase(m.group(2))) v /= 1000.0;
                 boolean pass = v >= MIN;
+                String valFr = String.format("%.3f", v).replace('.', ',') + "m";
                 return RuleCheckResult.builder().ruleId(ID)
                     .result(pass ? ComplianceResult.PASS : ComplianceResult.FAIL).nbcReference(REF)
                     .actualValue(String.format("%.3fm", v)).requiredValue("≥ 0.860m")
                     .sourcePageNumber(page.getPageNumber()).confidence(0.7).rawEvidence(m.group(0))
                     .messageEn(pass ? String.format("Exit width %.3fm meets minimum 0.860m", v)
-                                   : String.format("Exit width %.3fm is below minimum 0.860m", v)).build();
+                                   : String.format("Exit width %.3fm is below minimum 0.860m", v))
+                    .messageFr(pass ? "Largeur de sortie " + valFr + " respecte le minimum de 0,860m"
+                                   : "Largeur de sortie " + valFr + " est inférieure au minimum de 0,860m")
+                    .build();
             }
         }
         return RuleCheckResult.builder().ruleId(ID).result(ComplianceResult.INFO_NOT_AVAILABLE)
             .nbcReference(REF).requiredValue("≥ 0.860m").confidence(0.0)
-            .messageEn("Exit width not found in plans").build();
+            .messageEn("Exit width not found in plans")
+            .messageFr("Largeur de sortie non trouvée dans les plans").build();
     }
 }
