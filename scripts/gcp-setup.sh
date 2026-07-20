@@ -1,6 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
+# NOTE: This script is designed for a SINGLE first-run only.
+# If interrupted mid-way, re-run individual gcloud commands manually
+# (the 'create' commands will error if the resource already exists).
+# To check which resources already exist before re-running:
+#   gcloud projects list
+#   gcloud artifacts repositories list --location=northamerica-northeast1
+#   gcloud iam service-accounts list
+#   gcloud iam workload-identity-pools list --location=global
+
 # GCP Setup Script for ISC Project
 # This script performs all one-time infrastructure setup on GCP for the isc-techtao project
 
@@ -38,6 +47,7 @@ gcloud services enable \
   run.googleapis.com \
   artifactregistry.googleapis.com \
   iamcredentials.googleapis.com \
+  sts.googleapis.com \
   cloudresourcemanager.googleapis.com
 echo ""
 
@@ -102,7 +112,6 @@ echo ""
 
 # Step 10: Print GitHub Secrets values
 echo "=== Step 10: GitHub Secrets Configuration ==="
-PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 WIF_PROVIDER_VALUE="projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$WIF_POOL/providers/$WIF_PROVIDER"
 
 echo ""
