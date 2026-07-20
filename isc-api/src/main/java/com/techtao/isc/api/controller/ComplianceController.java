@@ -15,9 +15,9 @@ import com.techtao.isc.rules.engine.RuleEngine;
 import com.techtao.isc.rules.extraction.BuildingAttributeExtractor;
 import com.techtao.isc.rules.extraction.BuildingAttributes;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,20 +35,25 @@ public class ComplianceController implements ComplianceApi {
     private final ComplianceMapper mapper;
     private final ComplianceReportGenerator reportGenerator;
     private final HttpServletRequest httpServletRequest;
+    private final HttpServletResponse httpServletResponse;
 
     @Override
-    @SuppressWarnings("unchecked")
     public ResponseEntity<ComplianceCheckResponse> checkCompliance(MultipartFile file, String language) {
         ComplianceReport report = runPipeline(file, language);
 
         String accept = httpServletRequest.getHeader(HttpHeaders.ACCEPT);
         if (accept != null && accept.contains("application/pdf")) {
             byte[] pdfBytes = reportGenerator.generate(report);
-            ResponseEntity<byte[]> pdfResponse = ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"compliance-report.pdf\"")
-                .body(pdfBytes);
-            return (ResponseEntity<ComplianceCheckResponse>) (ResponseEntity<?>) pdfResponse;
+            try {
+                httpServletResponse.setContentType("application/pdf");
+                httpServletResponse.setHeader(HttpHeaders.CONTENT_DISPOSITION,
+                    "attachment; filename=\"compliance-report.pdf\"");
+                httpServletResponse.getOutputStream().write(pdfBytes);
+                httpServletResponse.flushBuffer();
+            } catch (IOException e) {
+                throw new PdfParseException("Failed to write PDF response: " + e.getMessage(), e);
+            }
+            return ResponseEntity.ok().build();
         }
 
         return ResponseEntity.ok(mapper.toResponse(report));
