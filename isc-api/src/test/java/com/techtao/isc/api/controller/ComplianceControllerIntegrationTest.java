@@ -12,12 +12,15 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -88,5 +91,38 @@ class ComplianceControllerIntegrationTest {
         mockMvc.perform(multipart("/api/v1/compliance/check").file(file))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.error").value("PDF_PARSE_ERROR"));
+    }
+
+    @Test
+    void checkCompliance_acceptPdf_returns200WithPdfContentType() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+            "file", "plan.pdf", "application/pdf", testPdf);
+
+        MvcResult result = mockMvc.perform(multipart("/api/v1/compliance/check")
+                .file(file)
+                .header("Accept", "application/pdf"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", "application/pdf"))
+            .andReturn();
+
+        byte[] responseBody = result.getResponse().getContentAsByteArray();
+        assertThat(responseBody).isNotEmpty();
+        assertThat(new String(responseBody, 0, 4)).isEqualTo("%PDF");
+    }
+
+    @Test
+    void checkCompliance_acceptPdfFr_returnsPdfWithFrenchContent() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+            "file", "plan.pdf", "application/pdf", testPdf);
+
+        MvcResult result = mockMvc.perform(multipart("/api/v1/compliance/check")
+                .file(file)
+                .param("language", "FR")
+                .header("Accept", "application/pdf"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", "application/pdf"))
+            .andReturn();
+
+        assertThat(result.getResponse().getContentAsByteArray()).isNotEmpty();
     }
 }

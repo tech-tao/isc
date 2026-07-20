@@ -91,6 +91,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComplianceCheckResponse'
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+                description: PDF compliance report
         '400':
           description: Invalid or empty file
           content:

@@ -8,12 +8,16 @@ import com.techtao.isc.common.enums.Language;
 import com.techtao.isc.common.exception.PdfParseException;
 import com.techtao.isc.pdf.model.PdfExtractionResult;
 import com.techtao.isc.pdf.service.PdfExtractionService;
+import com.techtao.isc.report.ComplianceReportGenerator;
 import com.techtao.isc.rules.api.CheckContext;
 import com.techtao.isc.rules.engine.ComplianceReport;
 import com.techtao.isc.rules.engine.RuleEngine;
 import com.techtao.isc.rules.extraction.BuildingAttributeExtractor;
 import com.techtao.isc.rules.extraction.BuildingAttributes;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,9 +33,28 @@ public class ComplianceController implements ComplianceApi {
     private final BuildingAttributeExtractor attributeExtractor;
     private final RuleEngine ruleEngine;
     private final ComplianceMapper mapper;
+    private final ComplianceReportGenerator reportGenerator;
+    private final HttpServletRequest httpServletRequest;
 
     @Override
+    @SuppressWarnings("unchecked")
     public ResponseEntity<ComplianceCheckResponse> checkCompliance(MultipartFile file, String language) {
+        ComplianceReport report = runPipeline(file, language);
+
+        String accept = httpServletRequest.getHeader(HttpHeaders.ACCEPT);
+        if (accept != null && accept.contains("application/pdf")) {
+            byte[] pdfBytes = reportGenerator.generate(report);
+            ResponseEntity<byte[]> pdfResponse = ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"compliance-report.pdf\"")
+                .body(pdfBytes);
+            return (ResponseEntity<ComplianceCheckResponse>) (ResponseEntity<?>) pdfResponse;
+        }
+
+        return ResponseEntity.ok(mapper.toResponse(report));
+    }
+
+    private ComplianceReport runPipeline(MultipartFile file, String language) {
         if (file == null || file.isEmpty()) throw new InvalidFileException("File must not be empty");
         if (!"application/pdf".equalsIgnoreCase(file.getContentType()))
             throw new InvalidFileException(
@@ -44,8 +67,7 @@ public class ComplianceController implements ComplianceApi {
                 inputStream, file.getOriginalFilename(), file.getSize());
             BuildingAttributes attributes = attributeExtractor.extract(pdf);
             CheckContext ctx = new CheckContext(attributes, pdf, lang);
-            ComplianceReport report = ruleEngine.check(ctx, file.getOriginalFilename());
-            return ResponseEntity.ok(mapper.toResponse(report));
+            return ruleEngine.check(ctx, file.getOriginalFilename());
         } catch (PdfParseException e) {
             throw e;
         } catch (IOException e) {
