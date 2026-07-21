@@ -54,11 +54,11 @@
 | EO-8 | Bilingual EN/FR | ✅ Done | Day 5 |
 
 ### Infrastructure
-- [ ] GCP Cloud Run deployment (`northamerica-northeast1` for Canadian data residency)
-  - [x] Dockerfile created (Task 1)
-  - [x] GitHub Actions workflow created (Task 3) — `scripts/gcp-setup.sh` setup required before push to main
-  - [ ] GCP setup pending: execute `scripts/gcp-setup.sh` to provision resources and set GitHub Secrets
-- [ ] Public demo URL for the application evaluators
+- [x] GCP Cloud Run deployment (`northamerica-northeast1` for Canadian data residency)
+- [x] Dockerfile + GitHub Actions CI/CD (auto-deploy on push to `main`)
+- [x] Public demo URL: https://isc-api-kl5gtcpsmq-nn.a.run.app
+  - Swagger UI: https://isc-api-kl5gtcpsmq-nn.a.run.app/swagger-ui.html
+  - OpenAPI spec: https://isc-api-kl5gtcpsmq-nn.a.run.app/v3/api-docs
 
 ### Application Document
 - [ ] Written grant application (the ISC Phase 2 application form)
