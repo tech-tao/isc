@@ -1,0 +1,55 @@
+{
+  "testCases": [
+    {"pdfFile":"structural-benchmark.pdf","pageIndex":0,"ruleId":"NBC-9.5.1.1-LIVE-LOAD","expectedResult":"PASS","category":"simple","pkg":"structural"},
+    {"pdfFile":"structural-benchmark.pdf","pageIndex":0,"ruleId":"NBC-9.5.2.1-SNOW-LOAD","expectedResult":"PASS","category":"simple","pkg":"structural"},
+    {"pdfFile":"structural-benchmark.pdf","pageIndex":1,"ruleId":"NBC-9.5.1.1-LIVE-LOAD","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"structural"},
+    {"pdfFile":"structural-benchmark.pdf","pageIndex":1,"ruleId":"NBC-9.5.2.1-SNOW-LOAD","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"structural"},
+
+    {"pdfFile":"foundation-benchmark.pdf","pageIndex":0,"ruleId":"NBC-9.8.1.1-FOUNDATION-DEPTH","expectedResult":"PASS","category":"complex","pkg":"foundation"},
+    {"pdfFile":"foundation-benchmark.pdf","pageIndex":1,"ruleId":"NBC-9.8.1.1-FOUNDATION-DEPTH","expectedResult":"FAIL","category":"complex","pkg":"foundation"},
+
+    {"pdfFile":"roofing-benchmark.pdf","pageIndex":0,"ruleId":"NBC-9.9.1.1-ROOF-SLOPE","expectedResult":"PASS","category":"complex","pkg":"roofing"},
+    {"pdfFile":"roofing-benchmark.pdf","pageIndex":1,"ruleId":"NBC-9.9.1.1-ROOF-SLOPE","expectedResult":"FAIL","category":"complex","pkg":"roofing"},
+    {"pdfFile":"roofing-benchmark.pdf","pageIndex":2,"ruleId":"NBC-9.9.3.1-OVERHANG","expectedResult":"PASS","category":"complex","pkg":"roofing"},
+    {"pdfFile":"roofing-benchmark.pdf","pageIndex":3,"ruleId":"NBC-9.9.3.1-OVERHANG","expectedResult":"FAIL","category":"complex","pkg":"roofing"},
+    {"pdfFile":"roofing-benchmark.pdf","pageIndex":4,"ruleId":"NBC-9.9.2.1-DRAINAGE","expectedResult":"PASS","category":"simple","pkg":"roofing"},
+    {"pdfFile":"roofing-benchmark.pdf","pageIndex":5,"ruleId":"NBC-9.9.2.1-DRAINAGE","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"roofing"},
+
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":0,"ruleId":"NBC-9.10.3.1-FIRE-RESISTANCE","expectedResult":"PASS","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":1,"ruleId":"NBC-9.10.3.1-FIRE-RESISTANCE","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":2,"ruleId":"NBC-9.10.9.1-FIRE-SEPARATION","expectedResult":"PASS","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":3,"ruleId":"NBC-9.10.9.1-FIRE-SEPARATION","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":4,"ruleId":"NBC-9.10.19.1-SMOKE-DETECTOR","expectedResult":"PASS","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":5,"ruleId":"NBC-9.10.19.1-SMOKE-DETECTOR","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":6,"ruleId":"NBC-9.10.19.5-CO-ALARM","expectedResult":"PASS","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":7,"ruleId":"NBC-9.10.19.5-CO-ALARM","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":8,"ruleId":"NBC-9.10.14.1-EGRESS-WINDOW","expectedResult":"PASS","category":"complex","pkg":"fire"},
+    {"pdfFile":"fire-benchmark.pdf","pageIndex":9,"ruleId":"NBC-9.10.14.1-EGRESS-WINDOW","expectedResult":"FAIL","category":"complex","pkg":"fire"},
+
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":0,"ruleId":"NBC-9.23.4.1-CORRIDOR-HEIGHT","expectedResult":"PASS","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":1,"ruleId":"NBC-9.23.4.1-CORRIDOR-HEIGHT","expectedResult":"FAIL","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":2,"ruleId":"NBC-9.23.2.1-EXIT-COUNT","expectedResult":"PASS","category":"simple","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":3,"ruleId":"NBC-9.23.2.1-EXIT-COUNT","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":4,"ruleId":"NBC-9.23.3.1-EXIT-WIDTH","expectedResult":"PASS","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":5,"ruleId":"NBC-9.23.3.1-EXIT-WIDTH","expectedResult":"FAIL","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":6,"ruleId":"NBC-9.23.11.1-GUARD-HEIGHT","expectedResult":"PASS","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":7,"ruleId":"NBC-9.23.11.1-GUARD-HEIGHT","expectedResult":"FAIL","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":8,"ruleId":"NBC-9.23.10.1-HANDRAIL","expectedResult":"PASS","category":"simple","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":9,"ruleId":"NBC-9.23.10.1-HANDRAIL","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":10,"ruleId":"NBC-9.23.9.1-STAIR-HEADROOM","expectedResult":"PASS","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":11,"ruleId":"NBC-9.23.9.1-STAIR-HEADROOM","expectedResult":"FAIL","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":12,"ruleId":"NBC-9.23.8.1-STAIR-RISER","expectedResult":"PASS","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":13,"ruleId":"NBC-9.23.8.1-STAIR-RISER","expectedResult":"FAIL","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":14,"ruleId":"NBC-9.23.8.2-STAIR-TREAD","expectedResult":"PASS","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":15,"ruleId":"NBC-9.23.8.2-STAIR-TREAD","expectedResult":"FAIL","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":16,"ruleId":"NBC-9.8.4.1-STAIR-WIDTH","expectedResult":"PASS","category":"complex","pkg":"exit"},
+    {"pdfFile":"exit-benchmark.pdf","pageIndex":17,"ruleId":"NBC-9.8.4.1-STAIR-WIDTH","expectedResult":"FAIL","category":"complex","pkg":"exit"},
+
+    {"pdfFile":"hvac-benchmark.pdf","pageIndex":0,"ruleId":"NBC-9.32.3.1-BATH-VENT","expectedResult":"PASS","category":"complex","pkg":"hvac"},
+    {"pdfFile":"hvac-benchmark.pdf","pageIndex":1,"ruleId":"NBC-9.32.3.1-BATH-VENT","expectedResult":"FAIL","category":"complex","pkg":"hvac"},
+    {"pdfFile":"hvac-benchmark.pdf","pageIndex":2,"ruleId":"NBC-9.32.1.1-HEATING-TEMP","expectedResult":"PASS","category":"complex","pkg":"hvac"},
+    {"pdfFile":"hvac-benchmark.pdf","pageIndex":3,"ruleId":"NBC-9.32.1.1-HEATING-TEMP","expectedResult":"FAIL","category":"complex","pkg":"hvac"},
+    {"pdfFile":"hvac-benchmark.pdf","pageIndex":4,"ruleId":"NBC-9.32.2.1-VENTILATION","expectedResult":"PASS","category":"simple","pkg":"hvac"},
+    {"pdfFile":"hvac-benchmark.pdf","pageIndex":5,"ruleId":"NBC-9.32.2.1-VENTILATION","expectedResult":"INFO_NOT_AVAILABLE","category":"simple","pkg":"hvac"}
+  ]
+}

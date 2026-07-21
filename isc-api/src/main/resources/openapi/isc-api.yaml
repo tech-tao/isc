@@ -18,6 +18,8 @@ tags:
     description: PDF document ingestion and text extraction
   - name: compliance
     description: NBC Part 9 compliance checking
+  - name: benchmark
+    description: EO-5 accuracy benchmarking
 
 paths:
   /api/v1/pdf/extract:
@@ -114,6 +116,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/compliance/benchmark:
+    get:
+      tags: [benchmark]
+      summary: Run EO-5 accuracy benchmark against labeled synthetic dataset
+      operationId: runBenchmark
+      responses:
+        '200':
+          description: Benchmark accuracy results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BenchmarkResult'
 
 components:
   schemas:
@@ -222,3 +237,74 @@ components:
           format: double
         rawEvidence:
           type: string
+
+    BenchmarkResult:
+      type: object
+      required: [totalTestCases, correctPredictions, overallAccuracy, simpleRuleAccuracy, complexRuleAccuracy, eo5Compliant, packageResults, ruleResults]
+      properties:
+        totalTestCases:
+          type: integer
+          example: 46
+        correctPredictions:
+          type: integer
+          example: 44
+        overallAccuracy:
+          type: number
+          format: double
+          example: 0.957
+        simpleRuleAccuracy:
+          type: number
+          format: double
+          example: 1.0
+        complexRuleAccuracy:
+          type: number
+          format: double
+          example: 0.923
+        eo5Compliant:
+          type: boolean
+          example: true
+        packageResults:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageAccuracy'
+        ruleResults:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleAccuracy'
+    PackageAccuracy:
+      type: object
+      required: [pkg, testCases, correct, accuracy]
+      properties:
+        pkg:
+          type: string
+          example: structural
+        testCases:
+          type: integer
+          example: 4
+        correct:
+          type: integer
+          example: 4
+        accuracy:
+          type: number
+          format: double
+          example: 1.0
+    RuleAccuracy:
+      type: object
+      required: [ruleId, category, testCases, correct, accuracy]
+      properties:
+        ruleId:
+          type: string
+          example: NBC-9.5.1.1-LIVE-LOAD
+        category:
+          type: string
+          enum: [simple, complex]
+        testCases:
+          type: integer
+          example: 2
+        correct:
+          type: integer
+          example: 2
+        accuracy:
+          type: number
+          format: double
+          example: 1.0
