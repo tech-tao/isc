@@ -49,7 +49,7 @@
 | EO-1 | CAD/IFC file support | ❌ Not started | LibreDWG / IfcOpenShell; complex |
 | EO-2/3 | NBC Part 9 rules engine | ✅ Done | 23 rules |
 | EO-4 | PASS/FAIL/INA/UNCERTAIN | ✅ Done | With confidence scores |
-| EO-5 | Accuracy benchmarking ≥90%/≥80% | ❌ Not started | Need test PDFs + metrics endpoint |
+| EO-5 | Accuracy benchmarking ≥90%/≥80% | ✅ Done | GET /api/v1/compliance/benchmark, 46 test cases |
 | EO-6 | DWG/RVT/IFC format | ❌ Not started | Linked to EO-1 |
 | EO-8 | Bilingual EN/FR | ✅ Done | Day 5 |
 
