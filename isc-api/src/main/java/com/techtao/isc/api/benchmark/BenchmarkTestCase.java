@@ -8,10 +8,10 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class BenchmarkTestCase {
-    String pdfFile;
-    int pageIndex;
-    String ruleId;
-    String expectedResult;
-    String category;
-    String pkg;
+    private String pdfFile;
+    private int pageIndex;
+    private String ruleId;
+    private String expectedResult;
+    private String category;
+    private String pkg;
 }

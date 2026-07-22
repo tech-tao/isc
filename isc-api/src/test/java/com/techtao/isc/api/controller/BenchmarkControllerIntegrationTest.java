@@ -21,8 +21,10 @@ class BenchmarkControllerIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.totalTestCases").value(46))
             .andExpect(jsonPath("$.eo5Compliant").value(true))
-            .andExpect(jsonPath("$.simpleRuleAccuracy").isNumber())
-            .andExpect(jsonPath("$.complexRuleAccuracy").isNumber())
+            .andExpect(jsonPath("$.simpleRuleAccuracy",
+                org.hamcrest.Matchers.greaterThanOrEqualTo(0.90)))
+            .andExpect(jsonPath("$.complexRuleAccuracy",
+                org.hamcrest.Matchers.greaterThanOrEqualTo(0.80)))
             .andExpect(jsonPath("$.packageResults").isArray())
             .andExpect(jsonPath("$.ruleResults").isArray());
     }

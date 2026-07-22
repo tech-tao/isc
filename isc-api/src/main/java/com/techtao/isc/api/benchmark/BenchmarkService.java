@@ -36,6 +36,7 @@ public class BenchmarkService {
 
     private List<BenchmarkTestCase> testCases;
     private Map<String, ComplianceRule> ruleMap;
+    private BenchmarkResult cachedResult;
 
     @PostConstruct
     void init() throws IOException {
@@ -47,9 +48,21 @@ public class BenchmarkService {
             testCases.add(objectMapper.treeToValue(node, BenchmarkTestCase.class));
         }
         ruleMap = rules.stream().collect(Collectors.toMap(ComplianceRule::getRuleId, r -> r));
+        for (BenchmarkTestCase tc : testCases) {
+            ComplianceRule rule = ruleMap.get(tc.getRuleId());
+            if (rule == null) {
+                throw new IllegalStateException(
+                    "Benchmark ground truth references unknown ruleId: " + tc.getRuleId());
+            }
+        }
+        this.cachedResult = computeBenchmark();
     }
 
     public BenchmarkResult runBenchmark() {
+        return cachedResult;
+    }
+
+    private BenchmarkResult computeBenchmark() {
         Map<String, PdfExtractionResult> pdfCache = new HashMap<>();
 
         int totalCorrect = 0;
@@ -61,6 +74,11 @@ public class BenchmarkService {
 
         for (BenchmarkTestCase tc : testCases) {
             PdfExtractionResult fullPdf = pdfCache.computeIfAbsent(tc.getPdfFile(), this::loadPdf);
+            if (tc.getPageIndex() >= fullPdf.getPages().size()) {
+                throw new IllegalStateException(String.format(
+                    "pageIndex %d out of bounds for %s (%d pages)",
+                    tc.getPageIndex(), tc.getPdfFile(), fullPdf.getPages().size()));
+            }
             ExtractedPage page = fullPdf.getPages().get(tc.getPageIndex());
             PdfExtractionResult singlePage = PdfExtractionResult.builder()
                 .fileName(tc.getPdfFile()).totalPages(1)
