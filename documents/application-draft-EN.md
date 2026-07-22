@@ -80,7 +80,7 @@ The benchmark dataset comprises 46 labeled synthetic test cases covering all six
 
 The 100% accuracy figures reflect the deterministic nature of the rule engine: once text is correctly extracted, the threshold comparison is exact arithmetic. Variability arises only from text extraction quality, which Phase 2 will address through more robust parsing of IFC and DWG sources.
 
-In Phase 2, We will grow the test dataset to 200+ cases using real (anonymized) permit application PDFs sourced through municipal pilot partnerships. The live benchmark endpoint will be maintained as a continuous accuracy monitor throughout and beyond Phase 2.
+In Phase 2, we will grow the test dataset to 200+ cases using real (anonymized) permit application PDFs sourced through municipal pilot partnerships. The live benchmark endpoint will be maintained as a continuous accuracy monitor throughout and beyond Phase 2.
 
 ### EO-6: Support for Typical Canadian Building Permit Document Formats
 
@@ -123,34 +123,103 @@ French-locale numeric formatting is implemented throughout: where a numeric meas
 
 ## 3. Technical Architecture
 
-[TO BE FILLED]
+The Phase 1 prototype is a Spring Boot 3.3.0 / Java 21 microservice composed of seven integrated components. Each component has a clearly defined responsibility and a clean interface to the next, enabling Phase 2 to extend individual layers without disrupting the rest of the pipeline.
+
+**PDF Ingestion Layer.** Apache PDFBox 3.x accepts multipart PDF uploads (maximum 50 MB) via `POST /api/v1/pdf/extract`; `PdfExtractionService` extracts per-page text and returns a `PdfExtractionResult` containing the full text of each page alongside page-count metadata.
+
+**Attribute Extraction.** `BuildingAttributeExtractor` applies 19 regex patterns to the raw extracted text, mapping matched strings to a typed `BuildingAttributes` object whose fields cover all attributes checked by the rule engine (for example, `exitWidthM`, `roofSlopeDeg`, `smokeDetector`); each attribute carries the source page number so findings can be traced back to the original document.
+
+**Rule Engine.** `RuleEngine` orchestrates 23 `ComplianceRule` implementations, dispatching each rule evaluation as a `CompletableFuture` for parallel execution; a `safeCheck` wrapper isolates rule failures so that a bug or missing attribute in one rule cannot cascade into other rules or abort the overall check.
+
+**Report Generator.** `ComplianceReportGenerator` uses iText 7.2.5 to produce a bilingual Letter-size PDF containing a colour-coded verdict banner, a 23-row summary table with rule titles in both English and French, and a detailed findings section listing all FAIL and UNCERTAIN results with remediation guidance.
+
+**API Layer.** Two OpenAPI 3.0 endpoints are exposed: `POST /api/v1/pdf/extract` for raw text extraction and `POST /api/v1/compliance/check` for a full compliance assessment; the second endpoint returns either a JSON response or a PDF report depending on the `Accept` header supplied by the caller, with no change to the underlying logic.
+
+**Accuracy Benchmark.** `GET /api/v1/compliance/benchmark` loads 46 labeled synthetic test cases, runs the full rule engine against each, and returns a JSON report containing `simpleRuleAccuracy`, `complexRuleAccuracy`, and the boolean `eo5Compliant` flag — providing a live, publicly accessible performance baseline.
+
+**Deployment.** The service runs on GCP Cloud Run in `northamerica-northeast1` (Montréal); a Docker multi-stage build (Maven builder image followed by a JRE Alpine runner) produces an approximately 200 MB container image; GitHub Actions CI/CD with Workload Identity Federation triggers an automatic deploy on every push to the main branch, eliminating stored service-account credentials.
+
+**Phase 2 additions** will extend the ingestion layer with IFC/BIM parsing (Apache Tika for metadata, IfcOpenShell via JNI for geometry) and DWG/DXF parsing (LibreDWG); add NBC Part 3 rule packages as additional `ComplianceRule` implementations within the existing rule engine; deliver a WCAG 2.1 Level AA React web UI for municipal reviewers; and introduce structured audit logging and data retention controls required for production municipal deployments.
 
 ---
 
 ## 4. Competitive Positioning
 
-[TO BE FILLED]
+The Canadian building permit compliance market is currently served by a combination of general-purpose platforms, US/Australian-market tools, and manual review processes — none of which fully address the bilingual, NBC-specific, and Canadian data residency requirements.
+
+| Competitor | Key Limitation | Tech-Tao Differentiator |
+|---|---|---|
+| Archistar AI PreCheck (Australia) | Australian/US codes only; no French language support; neural network — non-auditable decisions | NBC-specific rule library; native EN/FR bilingual output; deterministic and auditable per decision |
+| KOVA (USA) | Closed rule library; no IFC/BIM support; no Canadian data residency | Open API; IFC integration (Phase 2); GCP northamerica-northeast1 |
+| Autodesk Construction Cloud | Generic construction platform; no NBC rule library; enterprise pricing ($50k+/year) | Lightweight, NBC-specific; integrates with existing ACC workflows via REST API |
+| Manual AHJ Review | 4–8 week review cycle; consistency depends on individual reviewer; French-speaking municipalities require dedicated bilingual staff | Automated pre-check in <60 seconds; consistent rule application; bilingual by design |
+
+Tech-Tao's key defensible advantages are: (1) the only solution purpose-built for NBC bilingual compliance checking, (2) deterministic auditability required for regulatory acceptance, and (3) Canadian data residency by design.
+
+These advantages compound. Archistar and KOVA can theoretically be extended to support Canadian codes, but doing so would require rebuilding their rule libraries from scratch — an effort that does not benefit from their existing investment in Australian or US regulations. Deterministic auditability is an architectural choice: a neural-network platform cannot be made auditable by adding a layer on top; it requires replacing the inference engine. Canadian data residency is a deployment constraint that international SaaS vendors face additional regulatory and commercial friction in meeting. Each of Tech-Tao's differentiators is therefore durable, not easily replicated by a well-funded competitor. The current prototype provides concrete evidence that the architecture works: 100% benchmark accuracy on 46 labeled test cases, bilingual output already implemented, and deployment already running in Canada.
 
 ---
 
 ## 5. Team and Recruitment Plan
 
-[TO BE FILLED]
+**Ran Tao — Founder and Lead Developer.** Based in Gatineau, Quebec, Ran Tao brings more than 10 years of software engineering experience with a specialism in Java and Spring Boot systems. He designed and built the entire Phase 1 prototype: the compliance rule engine, the bilingual PDF report generator, the attribute extraction pipeline, the benchmark endpoint, and the GCP Cloud Run deployment with automated CI/CD. He will lead all Phase 2 technical development and municipal engagement.
+
+**Phase 2 recruitment plan:**
+
+- **Month 2 — Bilingual QA/Test Engineer (EN/FR).** This hire will own the benchmark test suite, expanding it from 46 synthetic cases to 200+ real-permit test cases sourced through municipal pilot partners. The bilingual requirement (working proficiency in both English and French) ensures quality of French-language compliance messages and report content, which is a core product differentiator.
+
+- **Month 3 — Co-op Student (DEI commitment).** A junior developer or QA student recruited through the University of Ottawa or Université Laval co-op programs, with stated preference for candidates from underrepresented groups (women in engineering, newcomers to Canada, Indigenous students). The co-op position is budgeted at $8,000 for a four-month term and is fully funded within Phase 2 line items.
+
+- **Month 4 — Building Code Subject Matter Expert (NBC Part 3 specialist).** An independent consulting engagement with a certified building official or licensed engineer with NBC Part 3 expertise. This person will validate every Part 3 rule implementation against the NBC 2020 text before it enters the benchmark test suite, ensuring correctness of the expanded rule library.
+
+The founder's direct experience as an immigrant working in a bilingual Canadian environment informs the product's emphasis on accessibility and language equity.
 
 ---
 
 ## 6. Budget — $320,000 CAD / 18 Months
 
-[TO BE FILLED]
+All labour rates are all-inclusive (base salary + statutory benefits + overhead).
+
+| Category | Amount (CAD) | % | Notes |
+|---|---|---|---|
+| Internal R&D Labour | $195,000 | 61% | Ran Tao: $85/h × 1,500h; QA engineer: $65/h × 500h; NBC SME: $90/h × 200h |
+| Subcontracting | $55,000 | 17% | French professional translation; IFC/BIM specialist consultant; legal/compliance review. Note: subcontracting ≤ 1/3 of total R&D budget as required. |
+| GCP Canada Infrastructure | $28,000 | 9% | Cloud Run, Artifact Registry, Cloud Build, Cloud Storage (18 months) |
+| Software Licences & Tools | $18,000 | 6% | iText commercial licence (production use); BIM parsing libraries; test tooling |
+| Training & Professional Development | $12,000 | 4% | NBC Part 3 training; WCAG 2.1 accessibility certification |
+| Equipment | $12,000 | 4% | Development workstations; CAD format testing hardware |
+| **Total** | **$320,000** | **100%** | |
+
+**Payment milestones:**
+
+- **Milestone 1 (Month 6)** — IFC parser operational + NBC Part 3 rule framework (first 10 rules) → $110,000
+- **Milestone 2 (Month 12)** — DWG/RVT support + expanded benchmark (200+ test cases) + bilingual web UI prototype → $130,000
+- **Milestone 3 (Month 18)** — Full prototype + municipal pilot demonstration (minimum 1 municipality) + final accuracy report → $80,000
+
+The milestone payment schedule aligns cash receipts with the project's major technical deliverables and municipal engagement activities. The largest payment (Milestone 2, $130,000) reflects the period of highest parallel activity: IFC/DWG integration, rule engine expansion, web UI development, and pilot relationship building occurring simultaneously in months 7–12. The final milestone ($80,000) covers pilot execution, final accuracy validation, and documentation — activities that require completed technical components from Milestones 1 and 2.
+
+The subcontracting budget ($55,000, 17% of total) is below the ISC maximum of one-third of the R&D budget, as required. All subcontracted activities supplement the core development work but do not constitute the primary technical innovation, which is performed by internal labour.
 
 ---
 
 ## 7. Inclusivity Statement
 
-[TO BE FILLED]
+Tech-Tao Solutions is committed to building an inclusive product and an inclusive team. The following measures are specific commitments, not aspirations:
+
+1. **DEI Co-op Recruitment.** Partner with the University of Ottawa and Université Laval co-op programs to recruit at least one co-op student per year from an underrepresented group (women in engineering, newcomers to Canada, Indigenous students). This commitment is built into the Phase 2 budget (Month 3, $8,000 co-op term budget).
+
+2. **Accessibility by Design.** The Phase 2 web UI for municipal reviewers will be built to WCAG 2.1 Level AA from the start — screen reader compatibility, sufficient colour contrast (4.5:1 minimum), keyboard-navigable interface. Accessibility will be verified by an external auditor before Milestone 3.
+
+3. **Bilingual Inclusion.** Native French support is not an afterthought — it is already fully implemented in the current prototype (bilingual PDF reports, French-locale number formatting, bilingual NBC rule references). This directly reduces barriers for French-speaking municipal staff in Quebec and across Canada's francophone communities.
+
+4. **Location and Founder Background.** Tech-Tao Solutions is headquartered in Gatineau, Quebec — a bilingual community at the heart of Canada's public sector. The founder is an immigrant with firsthand experience of language and cultural barriers in Canadian professional settings, which motivates the product's emphasis on language equity.
 
 ---
 
 ## 8. Conclusion
 
-[TO BE FILLED]
+Tech-Tao Solutions has built a working, bilingual, deterministic building permit compliance system, deployed on Canadian infrastructure, and publicly accessible today at `https://isc-api-kl5gtcpsmq-nn.a.run.app`. The prototype operates at TRL 7 for PDF-based permit documents, encodes 23 NBC Part 9 compliance rules, and achieves 100% accuracy across 46 labeled benchmark test cases — all verifiable by any evaluator in real time. It is already bilingual, already deployed in Canada, and already producing auditable compliance findings that meet the standard required for regulatory use.
+
+Phase 2 funding of $320,000 over 18 months will extend this foundation to IFC and DWG document formats, expand rule coverage to NBC Part 3 commercial buildings, deliver a WCAG 2.1 Level AA web interface for municipal reviewers, and complete a municipal pilot with at least one Canadian municipality.
+
+Tech-Tao Solutions is asking for the opportunity to complete what it has already started — turning a working, bilingual, deterministic building permit compliance prototype into a production-ready tool that Canadian municipalities can use today.
