@@ -92,7 +92,7 @@ Phase 2 will add support for the remaining major formats used in Canadian permit
 - **Month 9:** DWG and DXF (AutoCAD native formats, common among architectural firms)
 - **Month 12:** RVT/Revit (evaluation of Open Design Alliance SDK; add if adoption data justifies the integration cost)
 
-PDF support addresses the immediate majority of Canadian permit submissions. CAD/BIM format support will be added in Phase 2 as municipal adoption of digital workflows grows, aligning with NRC's Building Smart Canada initiative. All new format parsers will feed the same building-attribute model and rule engine, so format expansion requires no changes to compliance logic.
+PDF support addresses the immediate majority of Canadian permit submissions. CAD/BIM format support will be added in Phase 2 as municipal adoption of digital workflows grows, aligning with the buildingSMART Canada initiative and Canada's ongoing shift toward digital building permit workflows. All new format parsers will feed the same building-attribute model and rule engine, so format expansion requires no changes to compliance logic.
 
 ### EO-7: Canadian Data Residency
 
@@ -182,7 +182,7 @@ All labour rates are all-inclusive (base salary + statutory benefits + overhead)
 
 | Category | Amount (CAD) | % | Notes |
 |---|---|---|---|
-| Internal R&D Labour | $195,000 | 61% | Ran Tao: $85/h × 1,500h; QA engineer: $65/h × 500h; NBC SME: $90/h × 200h |
+| Internal R&D Labour | $195,000 | 61% | Ran Tao: $85/h all-inclusive × 1,500h; QA/Test Engineer: $65/h × 500h; NBC SME: $90/h × 200h; Co-op student: $8,000 (1 term); Overhead/benefits allocation: $9,000 |
 | Subcontracting | $55,000 | 17% | French professional translation; IFC/BIM specialist consultant; legal/compliance review. Note: subcontracting ≤ 1/3 of total R&D budget as required. |
 | GCP Canada Infrastructure | $28,000 | 9% | Cloud Run, Artifact Registry, Cloud Build, Cloud Storage (18 months) |
 | Software Licences & Tools | $18,000 | 6% | iText commercial licence (production use); BIM parsing libraries; test tooling |
