@@ -6,7 +6,7 @@
 **Contact:** Ran Tao — ran.tao@tech-tao.com  
 **Funding Requested:** $320,000 CAD  
 **Project Duration:** 18 months  
-**Submission Date:** 2026-08-04 *(Note: verify deadline — challenge page shows August 5, 2026 14:00 ET)*
+**Submission Date:** 2026-08-05 (Deadline: August 5, 2026 14:00 ET)
 
 ---
 

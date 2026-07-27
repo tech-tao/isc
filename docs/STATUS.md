@@ -1,7 +1,7 @@
 # ISC MVP — Session Status Note
 
 **Updated:** 2026-07-19  
-**Deadline:** 2026-08-04 14:00 ET (16 days remaining)  
+**Deadline:** 2026-08-05 14:00 ET (9 days remaining)  
 **Applicant:** Tech-Tao Solutions Inc. (ran.tao@tech-tao.com)
 
 ---
