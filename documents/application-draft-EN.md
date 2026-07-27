@@ -144,6 +144,8 @@ Phase 2 will add Excel (XLSX) export for permit administrators who manage result
 
 ## 3. Technical Architecture
 
+*See the attached architecture diagram for a visual overview of the system components and data flow described in this section.*
+
 The Phase 1 prototype is a Spring Boot 3.3.0 / Java 21 microservice composed of seven integrated components. Each component has a clearly defined responsibility and a clean interface to the next, enabling Phase 2 to extend individual layers without disrupting the rest of the pipeline.
 
 **PDF Ingestion Layer.** Apache PDFBox 3.x accepts multipart PDF uploads (maximum 50 MB) via `POST /api/v1/pdf/extract`; `PdfExtractionService` extracts per-page text and returns a `PdfExtractionResult` containing the full text of each page alongside page-count metadata.
