@@ -6,7 +6,7 @@
 **Contact:** Ran Tao — ran.tao@tech-tao.com  
 **Funding Requested:** $320,000 CAD  
 **Project Duration:** 18 months  
-**Submission Date:** 2026-08-04
+**Submission Date:** 2026-08-04 *(Note: verify deadline — challenge page shows August 5, 2026 14:00 ET)*
 
 ---
 
@@ -32,16 +32,16 @@ Tech-Tao Solutions requests **$320,000 CAD over 18 months** to complete this wor
 
 ## 2. Essential Outcomes
 
-### EO-1: Processing of 2D Drawings and BIM/IFC Models
+### EO-1: Processing of 2D Drawing Files and BIM/IFC Models
 
 The prototype already delivers TRL 7 PDF processing. Apache PDFBox 3.x extracts full per-page text from uploaded building plans via the `POST /api/v1/pdf/extract` endpoint; this pipeline is publicly accessible at `https://isc-api-kl5gtcpsmq-nn.a.run.app` and underpins every compliance check in the current system. PDF is the appropriate first target because it remains the primary submission format for Canadian municipal building permits — the vast majority of applicants submit scanned or digitally-produced PDFs, not native BIM files.
 
-Phase 2 will extend document ingestion in two stages:
+Phase 2 will extend document ingestion to the full range of typical Canadian permit submission formats in two stages:
 
 - **Month 1–6:** Integrate Apache Tika (metadata and text extraction) together with IfcOpenShell via a JNI wrapper to parse IFC 2x3 and IFC 4 files. Spatial geometry and element attributes (wall assemblies, door dimensions, floor areas) will be extracted and mapped to the same building-attribute model that drives the existing rule engine.
-- **Month 7–12:** Integrate LibreDWG (open-source) for DWG/DXF parsing. The Open Design Alliance SDK will be evaluated for Revit RVT format support, with a build/buy decision made at Month 6.
+- **Month 7–12:** Integrate LibreDWG (open-source) for DWG/DXF parsing (Month 9 target). The Open Design Alliance SDK will be evaluated for Revit RVT format support, with a build/buy decision made at Month 6.
 
-This prototype demonstrates TRL 7 capability for PDF-based processing. IFC and DWG support will be delivered in Phase 2 as described above.
+This prototype demonstrates TRL 7 capability for PDF-based processing. IFC, DWG, and RVT support will be delivered in Phase 2 as described above.
 
 ### EO-2: Coverage of NBC Part 3 and Part 9 Building Types
 
@@ -53,48 +53,53 @@ Phase 2 will extend coverage to NBC Part 3, which governs large buildings, compl
 
 ### EO-3: Deterministic Components
 
-The compliance engine is a pure Java rule engine in which every `ComplianceRule` implementation performs an explicit if/then evaluation against structured building attributes extracted from the submitted document. There is no neural network, no trained model, and no probabilistic component anywhere in the decision path. The architecture is deterministic by design: given the same PDF input, the system always produces exactly the same output, regardless of when or where it is executed.
+The compliance engine is a pure Java rule engine in which every `ComplianceRule` implementation performs an explicit if/then evaluation against structured building attributes extracted from the submitted document. There is no neural network, no trained model, and no probabilistic component anywhere in the decision path. The architecture is deterministic by design: given the same PDF input, the system always produces exactly the same output, regardless of when or where it is executed. This is implemented using machine-executable compliance rules encoded directly in Java, with each rule referencing the specific NBC 2020 clause it enforces.
 
 Every `RuleCheckResult` carries a complete, auditable evidence trail: `rawEvidence` contains the exact text fragment matched in the document; `sourcePageNumber` identifies the page in the submitted PDF where the evidence was found; `nbcReference` records the specific NBC 2020 clause the rule enforces; and `confidence` (0.0–1.0) quantifies the system's certainty about the extraction. This information is returned to the caller in every API response and embedded in generated PDF reports, allowing any reviewer to independently verify each finding.
 
-Rules execute concurrently via `CompletableFuture` for performance, but each rule evaluation is fully independent — parallel execution introduces no non-determinism.
+Rules execute concurrently via `CompletableFuture` for performance, but each rule evaluation is fully independent — parallel execution introduces no non-determinism. Unlike machine-learning approaches that cannot explain individual decisions, our deterministic rule engine provides a complete audit trail for every compliance finding — a requirement for regulatory use where decisions must be defensible.
 
-Unlike machine-learning approaches that cannot explain individual decisions, our deterministic rule engine provides a complete audit trail for every compliance finding — a requirement for regulatory use where decisions must be defensible. Municipal permit officers, applicants, and external auditors can all trace any result back to the precise clause and evidence that produced it.
+### EO-4: Human-in-the-Loop Workflows and Traceability
 
-### EO-4: Four Compliance Result Types
+Human oversight is embedded at every layer of the system. The UNCERTAIN result type is specifically designed to escalate ambiguous findings to a human reviewer rather than rendering a definitive pass or fail: when extracted information is present but below the confidence threshold, the system flags the finding with its raw evidence and source page, leaving the determination to the permit officer. The INFO_NOT_AVAILABLE result similarly signals that a human must request additional documentation — the system does not attempt a determination where evidence is absent.
 
-The system classifies every rule evaluation into one of four result types, all of which are fully implemented in the current prototype:
+Every compliance finding provides a complete, traceable record for human review: the `nbcReference` field identifies the exact NBC 2020 clause being checked; `sourcePageNumber` pinpoints the location in the submitted document; `rawEvidence` shows the precise text that was extracted; and `confidence` communicates the system's certainty. Permit officers can read this evidence directly and independently verify any finding — the system is designed as a tool that informs human judgment, not one that replaces it.
 
-- **PASS:** The submitted document contains information that meets the NBC requirement. The finding includes the extracted value and the required threshold so the reviewer can confirm the conclusion directly.
-- **FAIL:** The submitted document contains information that does not meet the NBC requirement. The finding includes the actual value found versus the required value, giving the applicant a precise corrective target.
-- **INFO_NOT_AVAILABLE (INA):** The information required to evaluate the rule is not present in the submitted document. The system makes no determination and flags the gap so the permit officer knows additional documentation is needed.
-- **UNCERTAIN:** Relevant information is present but the system's confidence falls below the acceptance threshold — for example, where text is ambiguous or only partially matches the expected pattern. The finding is flagged for human review rather than rendered as a definitive pass or fail.
+Phase 2 will add a dedicated web UI for AHJ (Authority Having Jurisdiction) reviewers, providing an explicit workflow for accepting, overriding, or escalating system findings. UNCERTAIN and INFO_NOT_AVAILABLE results will be surfaced in a review queue; officer decisions will be logged against the finding record for auditability. This human-in-the-loop design ensures that final compliance determinations remain the responsibility of the qualified permit officer, with the system serving as a consistent, documentable first-pass analysis tool.
 
-Each result includes a confidence score (0.0–1.0), the NBC clause reference, the source page number, and the raw evidence text. The four-type classification is fully implemented and verifiable via the live benchmark endpoint.
+### EO-5: Compatibility with Digitalized Code Formats
 
-### EO-5: Accuracy Benchmarking
+The current prototype already uses JSON as its primary data interchange format. Rule metadata — including NBC clause references, bilingual rule titles, and rule identifiers — is stored in `rules-metadata.json`, a structured JSON file that can serve as the basis for JSON-LD semantic enrichment. All API responses are JSON-formatted, following the OpenAPI 3.0 specification published at `/v3/api-docs`. The compliance result schema is machine-readable and includes explicit NBC references, result types, and evidence fields that can be mapped to standard code ontology terms.
 
-Accuracy is measured and publicly verifiable through a live benchmark endpoint: `GET /api/v1/compliance/benchmark` at `https://isc-api-kl5gtcpsmq-nn.a.run.app/api/v1/compliance/benchmark`. Any evaluator can invoke this endpoint at any time to confirm current performance.
+Phase 2 will advance digitalized code compatibility in two stages:
 
-The benchmark dataset comprises 46 labeled synthetic test cases covering all six rule packages, with two scenarios per rule — one compliant and one non-compliant — ensuring both PASS and FAIL paths are tested for every rule. Rules are classified into two tiers: 10 "simple" rules that operate on keyword detection and return PASS or INFO_NOT_AVAILABLE, and 13 "complex" rules that extract numeric values, compare them against NBC thresholds, and can return FAIL. Verified results as of 2026-07-22: `simpleRuleAccuracy = 1.000` (100%), `complexRuleAccuracy = 1.000` (100%), `eo5Compliant = true`.
+- **Month 3–9:** Extend the rule metadata schema to JSON-LD, enabling semantic interoperability with standards-compliant code databases. This will allow the rule engine to consume NBC rules from external JSON-LD or ontology sources in addition to its current internal rule implementations.
+- **Month 9–15:** Evaluate alignment with OWL/RDF-based building code ontologies (such as those developed by the W3C Linked Building Data community) and with DITA-based digitalized code formats where NRC publishes NBC content in such formats.
 
-The 100% accuracy figures reflect the deterministic nature of the rule engine: once text is correctly extracted, the threshold comparison is exact arithmetic. Variability arises only from text extraction quality, which Phase 2 will address through more robust parsing of IFC and DWG sources.
+This roadmap positions the system to become a standards-aligned consumer of NRC's digitalized NBC content as that content becomes available, without requiring a wholesale rewrite of the current working rule engine.
 
-In Phase 2, we will grow the test dataset to 200+ cases using real (anonymized) permit application PDFs sourced through municipal pilot partnerships. The live benchmark endpoint will be maintained as a continuous accuracy monitor throughout and beyond Phase 2.
+### EO-6: Itemized Compliance Verification Results with Four Categories
 
-### EO-6: Support for Typical Canadian Building Permit Document Formats
+The system classifies every rule evaluation into one of four result categories, all of which are fully implemented in the current prototype and accessible via the live API:
 
-PDF is fully supported in the current prototype. It is also the most common format in Canadian municipal building permit submissions — an estimated 85% or more of permit packages are submitted as PDF, whether scanned paper drawings or digitally produced plan sets. The `POST /api/v1/compliance/check` endpoint accepts PDF input today and is publicly accessible.
+- **Meets (PASS):** The submitted document contains information that satisfies the NBC requirement. The finding includes the extracted value and the required threshold so the reviewer can confirm the conclusion directly.
+- **Does Not Meet (FAIL):** The submitted document contains information that does not satisfy the NBC requirement. The finding includes the actual value found versus the required value, giving the applicant a precise corrective target.
+- **Information Not Available (INFO_NOT_AVAILABLE):** The information required to evaluate the rule is not present in the submitted document. The system makes no determination and flags the gap so the permit officer knows additional documentation is needed.
+- **Uncertain (UNCERTAIN):** Relevant information is present but the system's confidence falls below the acceptance threshold — for example, where text is ambiguous or only partially matches the expected pattern. The finding is escalated for human review.
 
-Phase 2 will add support for the remaining major formats used in Canadian permit workflows, following the same timeline as the EO-1 document-processing roadmap:
+Each result includes a confidence score (0.0–1.0), the NBC clause reference (`nbcReference`), the source page number (`sourcePageNumber`), and the raw evidence text (`rawEvidence`). The four-category classification is fully implemented and verifiable via the live benchmark endpoint.
 
-- **Month 6:** IFC 2x3 and IFC 4 (BIM exchange format, growing adoption in larger municipalities)
-- **Month 9:** DWG and DXF (AutoCAD native formats, common among architectural firms)
-- **Month 12:** RVT/Revit (evaluation of Open Design Alliance SDK; add if adoption data justifies the integration cost)
+### EO-7: Intuitive User Interface and Open APIs
 
-PDF support addresses the immediate majority of Canadian permit submissions. CAD/BIM format support will be added in Phase 2 as municipal adoption of digital workflows grows, aligning with the buildingSMART Canada initiative and Canada's ongoing shift toward digital building permit workflows. All new format parsers will feed the same building-attribute model and rule engine, so format expansion requires no changes to compliance logic.
+The current prototype exposes an open REST API documented via an OpenAPI 3.0 specification, with an interactive Swagger UI accessible at `https://isc-api-kl5gtcpsmq-nn.a.run.app/swagger-ui.html`. Any AEC practitioner or building official with a web browser can navigate the Swagger UI to inspect available endpoints, review input/output schemas, and execute live compliance checks directly — no coding required. The API itself is publicly accessible and requires no authentication, making it straightforward for municipalities to integrate with existing permit management systems.
 
-### EO-7: Canadian Data Residency
+Two endpoints are currently available:
+- `POST /api/v1/compliance/check` — submits a PDF building plan and returns a full compliance report (JSON or PDF, via `Accept` header)
+- `GET /api/v1/compliance/benchmark` — returns current accuracy metrics across 46 labeled test cases
+
+Phase 2 will deliver a dedicated web UI purpose-built for AHJ permit reviewers: a React application with a WCAG 2.1 Level AA accessible interface, a structured review queue for UNCERTAIN and INFO_NOT_AVAILABLE findings, and a workflow for permit officers to accept, override, or request additional documentation on each finding. The existing REST API will remain open and publicly documented, supporting integration with municipal software systems.
+
+### EO-8: Canadian Data Residency
 
 The prototype is currently deployed on Google Cloud Platform Cloud Run in region `northamerica-northeast1` (Montréal, Canada). All compute, temporary storage, and API traffic remain within this region. All data processing occurs within Canadian borders. No permit document data crosses international boundaries.
 
@@ -109,15 +114,31 @@ Phase 2 will add formal data governance features required for municipal producti
 
 These additions will be documented and validated with at least one pilot municipality during Phase 2.
 
-### EO-8: English/French Bilingual Support
+---
 
-This prototype already delivers fully bilingual output as required. English and French language support is not a planned feature — it is implemented and verifiable via the live demo endpoint.
+## 2b. Additional Outcomes (Non-Mandatory)
 
-All 23 compliance rules carry both a `messageEn` (English) and a `messageFr` (French) field. The response language is controlled by the `?language=EN` (default) or `?language=FR` query parameter on the `POST /api/v1/compliance/check` endpoint; every finding in the response — result type label, message text, NBC reference title, and remediation guidance — is returned in the requested language.
+### Accuracy Benchmarking (≥90% Simple, ≥80% Complex)
 
-PDF compliance reports are generated bilingually using iText 7.2.5. Each report follows Canadian government report conventions: a bilingual header, a verdict banner, a 23-row summary table with NBC rule titles in both languages, a findings section listing all FAIL and UNCERTAIN results with bilingual descriptions, and a bilingual footer.
+Accuracy is measured and publicly verifiable through a live benchmark endpoint: `GET /api/v1/compliance/benchmark`. Any evaluator can invoke this endpoint at any time to confirm current performance.
 
-French-locale numeric formatting is implemented throughout: where a numeric measurement appears in a French-language result, the decimal separator is a comma rather than a period (e.g., `1,5 m` not `1.5 m`), consistent with Canadian French typographic conventions. Bilingual NBC rule titles are loaded from `rules-metadata.json`, sourced directly from the NBC 2020 bilingual edition, ensuring terminological accuracy for regulatory use.
+The benchmark dataset comprises 46 labeled synthetic test cases covering all six rule packages, with two scenarios per rule — one compliant and one non-compliant. Rules are classified into two tiers: 10 "simple" rules that operate on keyword detection, and 13 "complex" rules that extract numeric values and compare against NBC thresholds. Verified results as of 2026-07-22: `simpleRuleAccuracy = 1.000` (100%), `complexRuleAccuracy = 1.000` (100%). Both figures exceed the benchmark targets.
+
+In Phase 2, the test dataset will grow to 200+ cases using real (anonymized) permit application PDFs sourced through municipal pilot partnerships.
+
+### Compliance Verification Against French and English Building Codes
+
+This prototype already delivers fully bilingual output. English and French language support is implemented and verifiable via the live demo endpoint — it is not a planned feature.
+
+All 23 compliance rules carry both a `messageEn` (English) and a `messageFr` (French) field. The response language is controlled by the `?language=EN` (default) or `?language=FR` query parameter. PDF compliance reports are generated bilingually using iText 7.2.5, following Canadian government report conventions. French-locale numeric formatting is implemented throughout (e.g., `1,5 m` not `1.5 m`). Bilingual NBC rule titles are loaded from `rules-metadata.json`, sourced directly from the NBC 2020 bilingual edition.
+
+### Export in Multiple Formats
+
+Compliance results can currently be exported as:
+- **JSON** — machine-readable structured response via REST API
+- **PDF** — bilingual, government-style compliance report (iText 7.2.5)
+
+Phase 2 will add Excel (XLSX) export for permit administrators who manage results in spreadsheet workflows, and evaluate BIM Collaboration Format (BCF) export for IFC-based review pipelines once IFC ingestion is operational.
 
 ---
 
